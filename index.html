@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu treino</title>
+<meta name="claude:search" content="App de treino de musculação: escolha o treino de cada dia da semana (Upper, Lower, Push, Pull, Legs, Superior/Inferior ou full body), seguindo uma sequência que não se perde quando você falta, veja os exercícios com explicação de execução, séries e repetições, e registre a carga e as repetições de cada série, com peso por lado para halteres e drop sets. Sugere quando subir carga ou repetições, mostra a evolução por exercício e tem uma biblioteca de exercícios por músculo. Parecido com um diário de treino ou um app de academia.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2731">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#121417,#f2f2ef);--mut:light-dark(#5b6169,#a6acb4);--card:light-dark(#f2f3f0,#1c1f23);--line:light-dark(#dcdfd9,#2e3238);--acc:light-dark(#d9400f,#ff6a33);--acc2:light-dark(#fde4d8,#3b1c10);--sup:#1d2731;--on:#f4f4f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.scroll{overflow-x:auto}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sup);color:var(--on);padding:18px 0 14px}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:34px;font-weight:800}
+#status{font-size:13px;padding:4px 10px;border-radius:99px;background:#2c3946;color:#cfd6dc}
+#status.ok{background:#20352a;color:#b9e5c8}
+</style>
+<header><div class="wrap"><div class="top"><h1 id="vtitle">Meu treino</h1><span id="status">Carregando…</span></div></div></header>
+
+<style>
+main{padding:16px 0 24px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.day{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 2px;text-align:center;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.day b{font-size:13px;font-weight:600}.day i{font-style:normal;font-size:18px;font-family:Archivo;font-weight:800}.day small{font-size:11px;color:var(--mut);line-height:1.1}
+.day.on{background:var(--acc);border-color:var(--acc);color:#fff}.day.on small{color:#fff}
+.day.today i{text-decoration:underline;text-underline-offset:3px}
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.wnav button{background:none;border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:40px}
+.wnav span{font-size:14px;color:var(--mut)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+.pick label{font-weight:600}
+select,input[type=date],input[type=search]{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;font-size:16px}
+.phase{background:var(--acc2);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.phase h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.phase p{margin:0;font-size:15px}
+.ex{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;background:var(--card)}
+.exh{display:flex;gap:10px;align-items:flex-start}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sup);color:var(--on);display:grid;place-items:center;font-family:Archivo;font-weight:800}
+.exh h3{font-size:20px;font-weight:800}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mut)}
+.tag.t{border-color:var(--acc);color:var(--acc)}
+.swapb{margin-left:auto;flex:none;background:none;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px;font-size:14px}
+.pres{font-size:17px;font-weight:600;margin:10px 0 4px}
+.pres span{color:var(--mut);font-weight:400;font-size:14px}
+details{margin:6px 0}
+summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+details ol{margin:4px 0 6px;padding-left:20px}
+.tip{font-size:14px;color:var(--mut);margin:4px 0}
+.why{font-size:14px;margin:4px 0;padding-left:10px;border-left:3px solid var(--acc)}
+.last{font-size:14px;color:var(--mut);margin:8px 0 4px}
+.sug{font-size:15px;background:var(--bg);border:1px solid var(--acc);border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+.sug b{color:var(--acc)}
+.sets{display:grid;gap:6px}
+.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.set.drop{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) auto;padding-left:14px}
+.set .sn{font-size:13px;color:var(--mut);text-align:center}
+.set label{display:flex;flex-direction:column;font-size:11px;color:var(--mut)}
+.set input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg);width:100%}
+.set button,.row2 button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;font-size:13px}
+.tot{font-size:12px;color:var(--mut);grid-column:2/4;margin-top:-2px}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ex textarea{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:16px;min-height:44px}
+.alts{margin-top:10px;display:grid;gap:6px}
+.alts button{text-align:left;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px}
+.empty{padding:28px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:16px}
+.empty h2{color:var(--ink);font-size:24px;margin-bottom:6px}
+.wk{display:grid;gap:8px}
+.wk .r{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}
+.wk .r b{font-weight:600}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0;background:var(--card)}
+.box h2{font-size:22px;margin-bottom:8px}
+.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar div{height:22px;background:var(--acc);border-radius:6px;color:#fff;font-size:12px;padding:0 6px;display:flex;align-items:center;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:8px 0}
+.chip{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;font-size:14px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+#chart{width:100%;height:200px;display:block}
+.cta{min-height:44px;border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 16px;font-weight:600}
+.small{font-size:13px;color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sup);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;color:#c9d1d8;min-height:60px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+</style>
+<main><div class="wrap" id="main"><div class="empty"><h2>Abrindo seu treino…</h2></div></div></main>
+
+<nav id="nav">
+<button data-tab="treino" class="on"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Treino</button>
+<button data-tab="semana"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programa</button>
+<button data-tab="biblio"><svg viewBox="0 0 24 24"><path d="M4 5h6v15H4zM14 5h6v15h-6z"/></svg>Exercícios</button>
+<button data-tab="evo"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Evolução</button>
+</nav>
+
+<script>
+{
+const START='2026-12-18';
+const MUS={peito:'Peito',costas:'Costas',ombro_ant:'Ombro (frente)',ombro_lat:'Ombro (lateral)',ombro_post:'Ombro (posterior)',biceps:'Bíceps',triceps:'Tríceps',quad:'Quadríceps',post:'Posteriores de coxa',gluteo:'Glúteos',pant:'Panturrilha',abd:'Abdômen',trap:'Trapézio'};
+const EQ={barra:'Barra',halter:'Halteres',maquina:'Máquina',polia:'Polia',corpo:'Peso do corpo',tempo:'Isometria'};
+const EX={
+supino_barra:{n:'Supino reto com barra',m:'peito',s:'Tríceps, ombro',eq:'barra',r:[6,10],t:'A',how:['Deite com os olhos embaixo da barra, escápulas juntas e para baixo, pés firmes no chão.','Desça a barra controlando até a parte baixa do peito, cotovelos a uns 45–70° do tronco.','Empurre para cima e levemente para trás sem tirar o glúteo do banco.'],tip:'Use as travas de segurança ou peça ajuda nas séries mais pesadas.'},
+supino_halter:{n:'Supino reto com halteres',m:'peito',s:'Tríceps, ombro',eq:'halter',r:[8,12],how:['Sente com os halteres apoiados nas coxas e deite levando-os até o peito.','Desça até sentir um bom alongamento no peito, halteres na linha do meio do peito.','Empurre aproximando os halteres no topo, sem bater um no outro.'],tip:'Dá mais amplitude que a barra e costuma ser mais confortável para o ombro.'},
+supino_incl:{n:'Supino inclinado com halteres',m:'peito',s:'Ombro (frente), tríceps',eq:'halter',r:[8,12],how:['Banco a 30–45°. Escápulas para trás e para baixo.','Desça os halteres até a linha da parte alta do peito, sentindo o alongamento.','Empurre para cima sem travar os cotovelos com força.'],tip:'Enfatiza a porção de cima do peitoral (clavicular).'},
+supino_maq:{n:'Supino máquina (chest press)',m:'peito',s:'Tríceps',eq:'maquina',r:[8,12],t:'S+',how:['Ajuste o banco para as pegadas ficarem na altura do meio do peito.','Leve as pegadas para trás até alongar bem o peito, sem dor no ombro.','Empurre até quase estender, mantenha as costas no encosto.'],why:'Estável e fácil de progredir, dá para chegar perto da falha com segurança. Está no topo do ranking de exercícios de peito de Jeff Nippard.'},
+crucifixo_polia:{n:'Crucifixo na polia',m:'peito',eq:'polia',r:[10,15],t:'S',how:['Polias na altura do ombro, um passo à frente, cotovelos levemente flexionados e fixos.','Abra os braços até sentir o peito bem alongado.','Feche o abraço até as mãos se encontrarem à frente do peito.'],why:'A polia mantém tensão com o peito alongado, onde o estímulo parece ser maior.'},
+peck_deck:{n:'Peck deck (voador)',m:'peito',eq:'maquina',r:[10,15],how:['Banco com as pegadas na altura do peito.','Abra até alongar o peito sem forçar o ombro.','Feche contraindo, segure meio segundo.']},
+paralelas:{n:'Paralelas (mergulho)',m:'peito',s:'Tríceps, ombro',eq:'corpo',r:[6,12],how:['Suba nas barras com braços estendidos, tronco levemente inclinado à frente.','Desça até os ombros ficarem um pouco abaixo dos cotovelos, sem dor.','Empurre de volta ao topo.'],tip:'Anote no campo de kg só a carga extra (cinto ou halter). Sem carga, deixe 0.'},
+puxada:{n:'Puxada frontal',m:'costas',s:'Bíceps',eq:'polia',r:[8,12],how:['Pegada um pouco mais aberta que os ombros, coxas travadas no apoio.','Puxe a barra até a parte alta do peito levando os cotovelos para baixo e para trás.','Volte até os braços ficarem quase estendidos, sentindo a dorsal alongar.'],tip:'Pense em puxar com os cotovelos, não com as mãos.'},
+puxada_tri:{n:'Puxada com triângulo',m:'costas',s:'Bíceps',eq:'polia',r:[8,12],how:['Pegada neutra no triângulo, tronco levemente inclinado para trás.','Puxe até o triângulo chegar perto do peito, cotovelos para baixo.','Volte até estender os braços e sentir a dorsal alongar.']},
+barra_fixa:{n:'Barra fixa',m:'costas',s:'Bíceps',eq:'corpo',r:[5,10],how:['Pendure com pegada pronada um pouco mais aberta que os ombros.','Puxe até o queixo passar a barra, peito em direção à barra.','Desça controlando até estender os braços.'],tip:'Kg = carga extra. Se precisar de ajuda, use a máquina graviton ou elástico.'},
+remada_curvada:{n:'Remada curvada com barra',m:'costas',s:'Bíceps, posterior de ombro',eq:'barra',r:[6,10],how:['Quadril para trás, tronco a uns 45° ou mais inclinado, coluna neutra.','Puxe a barra em direção ao umbigo, cotovelos perto do corpo.','Desça controlando até alongar as costas.'],tip:'Se a lombar reclamar, troque pela remada com apoio no peito.'},
+remada_baixa:{n:'Remada baixa na polia',m:'costas',s:'Bíceps',eq:'polia',r:[8,12],how:['Sente com o tronco reto e joelhos levemente flexionados.','Puxe o triângulo até o abdômen, juntando as escápulas.','Volte deixando as escápulas abrirem e as costas alongarem.']},
+remada_uni:{n:'Remada unilateral com halter (serrote)',m:'costas',s:'Bíceps',eq:'halter',r:[8,12],how:['Apoie mão e joelho no banco, coluna paralela ao chão.','Puxe o halter em direção ao quadril.','Desça até o braço estender e a dorsal alongar.'],tip:'Aqui o kg é do halter que você usou em cada lado.'},
+remada_apoio:{n:'Remada com apoio no peito',m:'costas',s:'Bíceps, posterior de ombro',eq:'maquina',r:[8,12],how:['Peito apoiado no encosto da máquina ou de um banco inclinado.','Puxe levando os cotovelos para trás.','Volte até alongar bem as costas.'],why:'Tira a lombar do movimento e deixa todo o esforço para as costas.'},
+pulldown:{n:'Pulldown com braços estendidos',m:'costas',eq:'polia',r:[10,15],how:['Na polia alta, de pé, braços quase estendidos segurando barra ou corda.','Leve as mãos até as coxas num arco, contraindo a dorsal.','Volte até os braços passarem da cabeça.']},
+desenv_halter:{n:'Desenvolvimento com halteres sentado',m:'ombro_ant',s:'Tríceps, ombro lateral',eq:'halter',r:[8,12],how:['Banco quase vertical, halteres na altura das orelhas.','Empurre para cima sem arquear muito a lombar.','Desça até os halteres ficarem na altura do queixo.']},
+desenv_maq:{n:'Desenvolvimento na máquina',m:'ombro_ant',s:'Tríceps',eq:'maquina',r:[8,12],how:['Ajuste o banco para as pegadas ficarem na altura dos ombros.','Empurre para cima até quase estender.','Desça controlando.']},
+elev_lat:{n:'Elevação lateral com halteres',m:'ombro_lat',eq:'halter',r:[12,15],how:['Em pé, leve inclinação à frente, cotovelos levemente flexionados.','Eleve os braços para o lado até a altura dos ombros, liderando com os cotovelos.','Desça devagar.'],tip:'Carga leve e execução limpa. Se precisar jogar o corpo, está pesado.'},
+elev_lat_polia:{n:'Elevação lateral na polia',m:'ombro_lat',eq:'polia',r:[12,15],t:'S',how:['Polia baixa, cabo passando na frente ou atrás do corpo.','Eleve o braço para o lado até a altura do ombro.','Desça até a mão passar da linha do quadril.'],why:'A polia dá tensão no começo do movimento, onde o halter quase não pesa. Nippard põe como o número 1 para ombro lateral.'},
+face_pull:{n:'Face pull',m:'ombro_post',s:'Trapézio médio',eq:'polia',r:[12,15],how:['Polia na altura do rosto, corda com polegares para trás.','Puxe a corda em direção à testa abrindo as mãos e os cotovelos.','Volte controlando.'],tip:'Ótimo para a saúde do ombro de quem faz muito supino.'},
+cruc_inv:{n:'Crucifixo inverso (peck deck invertido)',m:'ombro_post',eq:'maquina',r:[12,15],how:['De frente para o encosto, pegadas na altura dos ombros.','Abra os braços para trás num arco, cotovelos levemente flexionados.','Volte até as mãos quase se encontrarem.']},
+rosca_direta:{n:'Rosca direta com barra',m:'biceps',eq:'barra',r:[8,12],how:['Em pé, pegada na largura dos ombros, cotovelos ao lado do corpo.','Suba a barra sem levar os cotovelos para frente.','Desça até estender totalmente os braços.']},
+rosca_incl:{n:'Rosca inclinada com halteres',m:'biceps',eq:'halter',r:[10,12],how:['Banco a uns 45°, braços pendurados atrás da linha do tronco.','Suba os halteres sem mover os cotovelos para frente.','Desça até estender e sentir o bíceps alongar.'],why:'O braço atrás do corpo deixa o bíceps alongado, posição que costuma render mais crescimento.'},
+rosca_martelo:{n:'Rosca martelo',m:'biceps',s:'Braquial, antebraço',eq:'halter',r:[10,12],how:['Pegada neutra (palmas uma de frente para a outra).','Suba sem balançar o tronco.','Desça controlando.']},
+rosca_scott:{n:'Rosca Scott',m:'biceps',eq:'barra',r:[10,12],how:['Braços apoiados no banco Scott, axila encostada no apoio.','Suba até quase a vertical.','Desça devagar até quase estender, sem soltar o peso embaixo.']},
+triceps_corda:{n:'Tríceps na polia com corda',m:'triceps',eq:'polia',r:[10,15],how:['Cotovelos colados ao corpo, polia alta.','Estenda os braços abrindo a corda no final.','Volte até o antebraço passar da horizontal.']},
+triceps_frances:{n:'Tríceps francês na polia',m:'triceps',eq:'polia',r:[10,15],t:'S',how:['De costas para a polia, corda atrás da cabeça, cotovelos apontando para frente.','Estenda os braços à frente e para cima.','Volte até sentir o tríceps bem alongado.'],why:'Com o braço acima da cabeça a cabeça longa do tríceps trabalha alongada. Um estudo de 2023 (Maeo e colegas) achou mais crescimento do tríceps assim do que na extensão com braço ao lado do corpo.'},
+triceps_testa:{n:'Tríceps testa com barra W',m:'triceps',eq:'barra',r:[8,12],how:['Deitado, barra acima do peito, braços levemente inclinados para trás.','Flexione só os cotovelos, levando a barra para trás da cabeça.','Estenda de volta.'],tip:'Se o cotovelo reclamar, troque pelo francês na polia.'},
+agachamento:{n:'Agachamento livre',m:'quad',s:'Glúteos, adutores',eq:'barra',r:[6,10],t:'S',how:['Barra apoiada no trapézio, pés na largura dos ombros, pontas um pouco abertas.','Desça sentando entre os calcanhares, joelhos na direção dos pés, tronco firme.','Desça o máximo que conseguir com a coluna neutra e suba empurrando o chão.'],tip:'Respire fundo e trave o abdômen antes de cada repetição.'},
+hack:{n:'Agachamento hack (máquina)',m:'quad',s:'Glúteos',eq:'maquina',r:[8,12],t:'S+',how:['Costas no encosto, pés no meio da plataforma.','Desça fundo, joelhos podendo passar da ponta dos pés.','Suba sem travar os joelhos.'],why:'Estável, profundo e fácil de progredir. É o melhor exercício de quadríceps no ranking de Nippard.'},
+leg_press:{n:'Leg press 45°',m:'quad',s:'Glúteos',eq:'maquina',r:[10,15],how:['Pés na largura dos ombros, no meio da plataforma.','Desça até onde o quadril não sair do banco.','Empurre sem estender os joelhos com tranco.'],tip:'Anote a carga total das anilhas (sem o carrinho, ou com, mas sempre do mesmo jeito).'},
+extensora:{n:'Cadeira extensora',m:'quad',eq:'maquina',r:[12,15],how:['Joelho alinhado com o eixo da máquina, rolo acima do tornozelo.','Estenda as pernas e segure meio segundo em cima.','Desça controlando até dobrar bem o joelho.'],why:'Isola o quadríceps, incluindo o reto femoral, que o agachamento trabalha pouco.'},
+bulgaro:{n:'Agachamento búlgaro',m:'quad',s:'Glúteos',eq:'halter',r:[8,12],how:['Pé de trás apoiado no banco, pé da frente a uns 60–90 cm.','Desça até o joelho de trás quase tocar o chão.','Suba empurrando com a perna da frente. Faça todas de um lado, depois troque.'],tip:'Tronco mais inclinado puxa para glúteo; mais reto, para quadríceps.'},
+afundo:{n:'Afundo andando',m:'quad',s:'Glúteos',eq:'halter',r:[10,12],how:['Halteres ao lado do corpo, passo largo à frente.','Desça até o joelho de trás quase tocar o chão.','Empurre e emende o próximo passo. Conte as repetições por perna.']},
+stiff:{n:'Stiff / terra romeno',m:'post',s:'Glúteos, lombar',eq:'barra',r:[8,10],how:['Em pé, joelhos levemente flexionados e fixos.','Leve o quadril para trás descendo a barra rente às coxas até sentir o posterior alongar.','Volte empurrando o quadril à frente, coluna sempre neutra.'],tip:'O limite é a sua flexibilidade com a coluna reta, não o chão.'},
+flexora_sent:{n:'Cadeira flexora (sentado)',m:'post',eq:'maquina',r:[10,15],t:'S',how:['Joelho alinhado com o eixo, coxa presa pelo apoio.','Flexione os joelhos levando os calcanhares para baixo.','Volte até quase estender.'],why:'Sentado, o quadril flexionado deixa o posterior alongado. Em um estudo de 2021 (Maeo e colegas), a versão sentada deu mais crescimento que a deitada.'},
+flexora_deit:{n:'Mesa flexora (deitado)',m:'post',eq:'maquina',r:[10,15],how:['Deitado, joelho logo depois da borda do banco.','Flexione levando os calcanhares ao glúteo sem tirar o quadril do banco.','Desça controlando.']},
+hip_thrust:{n:'Elevação pélvica (hip thrust)',m:'gluteo',s:'Posteriores',eq:'barra',r:[8,12],how:['Costas apoiadas no banco na altura das escápulas, barra no quadril com proteção.','Empurre o quadril para cima até o tronco ficar alinhado com as coxas.','Desça controlando sem perder o queixo para dentro.']},
+abdutora:{n:'Cadeira abdutora',m:'gluteo',eq:'maquina',r:[12,20],how:['Sente com as costas apoiadas (ou inclinado à frente para mais glúteo).','Abra as pernas o máximo que conseguir.','Volte devagar.']},
+pant_pe:{n:'Panturrilha em pé',m:'pant',eq:'maquina',r:[10,15],how:['Ponta dos pés na borda, joelhos estendidos.','Desça o calcanhar ao máximo e segure 1–2 s embaixo.','Suba na ponta dos pés o mais alto que puder.'],why:'A pausa no alongamento é o que mais importa aqui: num estudo, repetições parciais na parte alongada deram cerca do dobro de crescimento da panturrilha.'},
+pant_sent:{n:'Panturrilha sentado',m:'pant',eq:'maquina',r:[12,20],how:['Sentado, apoio sobre as coxas perto do joelho.','Desça o calcanhar ao máximo e pause.','Suba o mais alto possível.'],tip:'Com joelho dobrado trabalha mais o sóleo.'},
+abd_polia:{n:'Abdominal na polia (ajoelhado)',m:'abd',eq:'polia',r:[10,15],how:['Ajoelhado de frente para a polia alta, corda atrás da cabeça.','Enrole a coluna levando o peito em direção ao quadril.','Volte alongando o abdômen.']},
+elev_pernas:{n:'Elevação de pernas',m:'abd',eq:'corpo',r:[10,15],how:['Pendurado na barra ou deitado no banco.','Eleve as pernas enrolando o quadril para cima.','Desça sem balançar.']},
+prancha:{n:'Prancha',m:'abd',eq:'tempo',r:[30,60],how:['Antebraços no chão, cotovelos embaixo dos ombros.','Corpo alinhado da cabeça ao calcanhar, glúteo contraído.','Respire sem deixar o quadril cair.'],tip:'Aqui você anota os segundos que aguentou em cada série.'},
+encolhimento:{n:'Encolhimento com halteres',m:'trap',eq:'halter',r:[10,15],how:['Em pé, halteres ao lado do corpo.','Eleve os ombros em direção às orelhas, segure 1 s.','Desça até alongar o trapézio.']}
+};
+const WK={
+sup1:{n:'Superior 1',ex:['supino_barra','remada_curvada','desenv_halter','puxada','rosca_direta','triceps_testa']},
+inf1:{n:'Inferior 1',ex:['agachamento','stiff','leg_press','flexora_deit','pant_pe','abd_polia']},
+sup2:{n:'Superior 2',ex:['supino_incl','remada_uni','crucifixo_polia','elev_lat','face_pull','rosca_martelo','triceps_corda']},
+inf2:{n:'Inferior 2',ex:['hip_thrust','bulgaro','extensora','flexora_sent','pant_sent','prancha']},
+fbA:{n:'Full body A',ex:['agachamento','supino_halter','remada_baixa','desenv_halter','flexora_deit','prancha']},
+fbB:{n:'Full body B',ex:['stiff','puxada','supino_incl','bulgaro','elev_lat','rosca_direta','triceps_corda']},
+upper:{n:'Upper',p:'pplul',d:'Superiores, foco em força e tensão',ex:[it('supino_barra',3,6,8,'1–2','2,5–3 min','Mantenha as escápulas retraídas e apoiadas no banco, cotovelos a ~45° do tronco. Pode trocar por halteres.'),it('remada_curvada',3,6,8,'1–2','2,5–3 min','Pode usar o cavalinho.'),it('desenv_halter',3,8,10,'1–2','2 min'),it('puxada',3,8,12,'1–2','1,5–2 min','Pegada pronada.'),it('rosca_direta',2,10,12,'0–1','1,5 min','Use a barra W.'),it('triceps_frances',2,10,12,'0–1','1,5 min','Na polia ou com halter.')]},
+lower:{n:'Lower',p:'pplul',d:'Inferiores, foco em quadríceps',ex:[it('agachamento',3,6,8,'1–2','3 min','Pés na largura dos ombros, joelhos alinhados com a ponta dos pés durante toda a descida. Pode trocar pelo hack.'),it('leg_press',3,8,12,'1–2','2–2,5 min'),it('flexora_deit',3,10,12,'1','1,5–2 min'),it('extensora',3,12,15,'0–1','1,5 min'),it('pant_pe',4,10,15,'0–1','1–1,5 min')]},
+push:{n:'Push',p:'pplul',d:'Peito, ombros e tríceps',ex:[it('supino_incl',3,8,12,'1–2','2 min'),it('peck_deck',3,10,15,'0–1','1,5 min','Ou cross-over.'),it('elev_lat',4,12,15,'0–1','1–1,5 min','Com halteres ou na polia.'),it('triceps_corda',3,10,15,'0–1','1–1,5 min'),it('triceps_testa',2,10,12,'1','1,5 min')]},
+pull:{n:'Pull',p:'pplul',d:'Costas, posterior de ombro e bíceps',ex:[it('puxada_tri',3,8,12,'1–2','2 min','Ou barra fixa.'),it('remada_baixa',3,8,12,'1–2','2 min','Triângulo ou barra aberta.'),it('pulldown',2,12,15,'0–1','1,5 min'),it('cruc_inv',3,12,15,'0–1','1–1,5 min','Na máquina ou com halteres.'),it('rosca_incl',3,10,12,'0–1','1,5 min','Banco a 45°.'),it('rosca_martelo',2,10,12,'0–1','1 min')]},
+legs:{n:'Legs',p:'pplul',d:'Inferiores, foco em posterior e glúteos',ex:[it('stiff',3,6,10,'1–2','2,5–3 min','Empurre o quadril para trás mantendo a coluna neutra e a barra rente às pernas.'),it('hip_thrust',3,8,12,'1','2 min'),it('flexora_sent',3,10,15,'0–1','1,5 min'),it('afundo',2,10,12,'1–2','2 min','Cada perna. Com halteres ou no Smith.'),it('pant_sent',4,12,15,'0–1','1–1,5 min'),it('abd_polia',3,12,15,'1','1 min','Ou infra na paralela.')]}
+};
+function it(id,sets,lo,hi,rir,rest,adj){return{id,sets,r:[lo,hi],rir,rest,adj}}
+const PROG={pplul:{n:'PPLUL 5x (Upper/Lower + Push/Pull/Legs)',seq:['upper','lower','push','pull','legs']},retorno:{n:'Retorno 4x (Superior/Inferior)',seq:['sup1','inf1','sup2','inf2']},full:{n:'Full body 3x',seq:['fbA','fbB']}};
+for(const k of['sup1','inf1','sup2','inf2','fbA','fbB'])WK[k].p='retorno';
+const DEF={dates:{},swaps:{},start:START,pstart:'2027-01-15',prog:'pplul',ret:true};
+const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const COMP=new Set(['supino_barra','supino_halter','supino_incl','supino_maq','paralelas','puxada','barra_fixa','remada_curvada','remada_baixa','remada_uni','remada_apoio','desenv_halter','desenv_maq','agachamento','hack','leg_press','bulgaro','afundo','stiff','hip_thrust']);
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const br=s=>{const d=pd(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const num=v=>{if(v===''||v==null)return null;const x=Number(String(v).replace(',','.'));return isFinite(x)?x:null};
+const fmt=x=>x==null?'':(Math.round(x*100)/100).toString().replace('.',',');
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+
+const S={plan:{...DEF},sessions:{},view:'treino',wOff:0,sel:(today().getDay()+6)%7,swapOpen:null,lib:'todos',q:'',evo:null,open:{}};
+let db=null,ready=false,planReady=false,mode='init';
+const dirty=new Set(),inflight=new Set(),timers={};
+
+function weekDates(off){const t=today();const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7)+7*off);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
+function weekNo(date){const diff=Math.floor((pd(date)-pd(S.plan.start||START))/864e5);return diff<0?0:Math.floor(diff/7)+1}
+function items(wid){const sw=(S.plan.swaps||{})[wid]||{};return WK[wid].ex.map((x,i)=>{const o=typeof x==='string'?{id:x}:x;const s=sw[i];return{...o,base:o.id,id:s&&EX[s]?s:o.id}})}
+function blockWeek(date){const diff=Math.floor((pd(date)-pd(S.plan.pstart||DEF.pstart))/864e5);return diff<0?1:(Math.floor(diff/7)%6)+1}
+function inReturn(date){const w=weekNo(date);return S.plan.ret!==false&&w>=1&&w<=4}
+function presc(date,wid,it){const id=it.id,e=EX[id],w=weekNo(date);const rest=it.rest||(COMP.has(id)?'90–120 s':'60–90 s');
+ if(WK[wid].p!=='pplul'||inReturn(date)){const base=it.r&&e.eq!=='tempo'?it.r:e.r;
+  if(e.eq==='tempo')return{sets:w===1?2:3,r:e.r,rir:'',rest};
+  if(w<=1)return{sets:2,r:[12,15],rir:'4',rest};if(w===2)return{sets:3,r:[10,12],rir:'3',rest};if(w===3)return{sets:3,r:base,rir:'2',rest};
+  if(WK[wid].p==='pplul'&&w===4)return{sets:it.sets||3,r:base,rir:'1–2',rest};
+  return{sets:w===4&&COMP.has(id)?4:3,r:base,rir:'1–2',rest}}
+ const bw=blockWeek(date),r=e.eq==='tempo'?e.r:it.r||e.r,sets=it.sets||3;
+ if(bw===1)return{sets,r,rir:'2–3',rest};if(bw===6)return{sets:Math.max(1,Math.ceil(sets/2)),r,rir:it.rir||'1–2',rest,deload:true};return{sets,r,rir:it.rir||'1–2',rest}}
+function phaseTxt(date,wid){const w=weekNo(date);
+ if(WK[wid].p==='pplul'&&!inReturn(date)){const bw=blockWeek(date);return bw===1?['Bloco: semana 1 (adaptação)','Cargas moderadas, sobrando 2–3 repetições em tudo, para calibrar a técnica.']:bw===6?['Bloco: semana 6 (deload)','Metade das séries, mesmas cargas. Prepara o corpo para o próximo ciclo.']:['Bloco: semana '+bw+' (sobrecarga progressiva)','Progressão dupla: mantenha o peso até bater o teto de repetições em todas as séries; depois suba 1–2 kg nos superiores ou 2–5 kg nos inferiores.']}
+ const pre=WK[wid].p==='pplul'?' (adaptado ao retorno)':'';
+ return w<=0?['Antes do retorno','Data anterior ao início do plano.']:w===1?['Semana 1 do retorno'+pre,'2 séries de 12–15, sobrando 4 repetições. Use 50–60% das cargas antigas: é para reaprender o movimento.']:w===2?['Semana 2 do retorno'+pre,'3 séries de 10–12, sobrando 3 repetições. Cargas por volta de 60–70% das antigas.']:w===3?['Semana 3 do retorno'+pre,'3 séries na faixa de cada exercício, sobrando 2 repetições. Cargas por volta de 70–80%.']:w===4?['Semana 4 do retorno'+pre,'Séries normais do treino, sobrando 1–2 repetições. Cargas por volta de 75–85% das antigas.']:['Semana '+w+': treino normal','Faixa de repetições de cada exercício, sobrando 1–2 repetições. Siga a sugestão de progressão.']}
+const hasData=s=>s&&(s.done||Object.keys(s.entries||{}).some(k=>validSets(s.entries[k]).length));
+function lastDone(before){return Object.values(S.sessions).filter(s=>s.date<before&&hasData(s)&&WK[s.workout]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.doneAt||'')<(b.doneAt||'')?1:-1)[0]}
+function nextUp(date){const seq=PROG[S.plan.prog||'pplul'].seq,L=lastDone(date);if(!L)return seq[0];const i=seq.indexOf(L.workout);return i<0?seq[0]:seq[(i+1)%seq.length]}
+function dayWid(date){const c=(S.plan.dates||{})[date];if(c==='rest')return{wid:'',how:'rest'};if(c&&WK[c])return{wid:c,how:'chosen'};
+ const ds=Object.values(S.sessions).filter(s=>s.date===date&&hasData(s)&&WK[s.workout]);if(ds.length)return{wid:ds[0].workout,how:'done'};
+ if(date>=ymd(today()))return{wid:nextUp(date),how:'next'};return{wid:'',how:'none'}}
+const sid=(date,wid)=>date+'_'+wid;
+function sess(date,wid){const id=sid(date,wid);return S.sessions[id]||{id,date,workout:wid,entries:{}}}
+function validSets(en){return(en?.sets||[]).filter(s=>num(s.kg)!=null||num(s.reps)!=null)}
+function lastFor(exId,before){const ss=Object.values(S.sessions).filter(s=>s.date<before&&validSets(s.entries?.[exId]).length).sort((a,b)=>a.date<b.date?1:-1);return ss[0]}
+function setsTxt(exId,en){const e=EX[exId];return validSets(en).map(s=>{let t=e.eq==='tempo'?fmt(num(s.reps))+'s':(fmt(num(s.kg)??0)+'×'+fmt(num(s.reps)));(s.d||[]).forEach(d=>{if(num(d.kg)!=null||num(d.reps)!=null)t+=' → '+fmt(num(d.kg))+'×'+fmt(num(d.reps))});return t}).join(', ')}
+function inc(e,kg){const low=['quad','post','gluteo','pant'].includes(e.m);if(e.eq==='halter')return kg<12?1:2;if(low&&e.eq!=='halter')return kg>=60?5:2.5;if(e.eq==='barra')return 2;return 2.5}
+function sug(exId,date,p){const e=EX[exId],L=lastFor(exId,date);const[lo,hi]=p.r;
+ if(!L)return'<b>Primeira vez:</b> comece leve, cerca de 50–60% do que você usava antes, e termine cada série com '+esc(p.rir)+' repetições sobrando.';
+ const ss=validSets(L.entries[exId]);
+ if(p.deload){const kg=Math.max(...ss.map(s=>num(s.kg)||0));return'<b>Deload:</b> mantenha '+fmt(kg)+(e.eq==='halter'?' kg em cada lado':' kg')+' e faça só '+p.sets+' série(s), sem forçar.'}
+ if(e.eq==='tempo'){const mn=Math.min(...ss.map(s=>num(s.reps)||0));return mn>=hi?'<b>Subir:</b> você segurou '+hi+'s em todas. Tente '+(hi+15)+'s ou coloque uma anilha nas costas.':'<b>Meta:</b> passar de '+fmt(mn)+'s na série mais fraca.'}
+ const kg=Math.max(...ss.map(s=>num(s.kg)||0)),reps=ss.map(s=>num(s.reps)||0),u=e.eq==='halter'?' kg em cada lado':' kg';
+ const top=ss.filter(s=>(num(s.kg)||0)===kg).map(s=>num(s.reps)||0);
+ if(top.every(r=>r>=hi)&&reps.length){const n=kg+inc(e,kg);return'<b>Suba a carga:</b> você bateu '+hi+' repetições em todas as séries com '+fmt(kg)+u+'. Hoje use '+fmt(n)+u+' e mire em '+lo+'–'+Math.min(hi,lo+2)+' repetições.'}
+ const low=top.filter(r=>r<lo).length;
+ if(low>top.length/2&&kg>0){const n=e.eq==='halter'?Math.max(1,Math.round(kg*.9)):Math.round(kg*.9/2.5)*2.5;return'<b>Carga alta demais:</b> a maioria das séries ficou abaixo de '+lo+' repetições. Hoje use '+fmt(n)+u+' e volte para a faixa '+lo+'–'+hi+'.'}
+ if(low)return'<b>Mantenha '+fmt(kg)+u+'</b> e tente chegar a pelo menos '+lo+' repetições em todas as séries.';
+ return'<b>Mantenha '+fmt(kg)+u+'</b> e tente fazer 1 repetição a mais por série, até chegar a '+hi+' em todas. Aí sobe a carga.'}
+
+function status(){const el=document.getElementById('status');if(mode==='db'){el.textContent=dirty.size||inflight.size?'Salvando…':'Salvo na nuvem';el.className=dirty.size||inflight.size?'':'ok'}else if(mode==='local'){el.textContent='Salvo neste aparelho';el.className=''}else{el.textContent='Carregando…';el.className=''}}
+function cache(){try{localStorage.setItem('treino-v1',JSON.stringify({plan:S.plan,sessions:S.sessions}))}catch(e){}}
+function touch(id){dirty.add(id);cache();status();clearTimeout(timers[id]);timers[id]=setTimeout(()=>flush(id),700)}
+async function flush(id){if(!db||!ready||inflight.has(id)||!dirty.has(id)){status();return}
+ dirty.delete(id);inflight.add(id);status();
+ try{if(id==='__plan')await db.doc('config/plan').set(JSON.parse(JSON.stringify(S.plan)));else await db.doc('sessions/'+id).set(JSON.parse(JSON.stringify(S.sessions[id])))}
+ catch(e){dirty.add(id)}finally{inflight.delete(id);status();if(dirty.has(id))timers[id]=setTimeout(()=>flush(id),1500)}}
+function savePlan(){if(mode==='db'&&!planReady){dirty.add('__plan');}touch('__plan')}
+
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.view));
+ const t={treino:'Meu treino',semana:'Meu programa',biblio:'Exercícios',evo:'Evolução'};document.getElementById('vtitle').textContent=t[S.view];
+ const m=document.getElementById('main');m.innerHTML=S.view==='treino'?vTreino():S.view==='semana'?vSemana():S.view==='biblio'?vBiblio():vEvo();
+ if(S.view==='evo')drawChart()}
+const short=n=>n.replace('Superior ','Sup ').replace('Inferior ','Inf ').replace('Full body ','FB ');
+function wOpts(sel){return Object.entries(PROG).map(([pk,p])=>'<optgroup label="'+esc(p.n)+'">'+p.seq.map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(WK[k].n)+(WK[k].d?' · '+esc(WK[k].d):'')+'</option>').join('')+'</optgroup>').join('')}
+function vTreino(){const ds=weekDates(S.wOff),td=ymd(today());
+ let h='<div class="wnav"><button data-act="woff" data-v="-1" aria-label="Semana anterior">‹</button><span>'+br(ymd(ds[0]))+' a '+br(ymd(ds[6]))+(S.wOff===0?' · esta semana':'')+'</span><button data-act="woff" data-v="1" aria-label="Próxima semana">›</button></div>';
+ h+='<div class="days">'+ds.map((d,i)=>{const dd=ymd(d),x=dayWid(dd);const lab=x.wid?(x.how==='done'||sess(dd,x.wid).done?'✓ ':x.how==='next'?'→ ':'')+short(WK[x.wid].n):x.how==='rest'?'Descanso':'—';return'<button class="day'+(i===S.sel?' on':'')+(dd===td?' today':'')+'" data-act="day" data-v="'+i+'"><b>'+DN[i]+'</b><i>'+d.getDate()+'</i><small>'+esc(lab)+'</small></button>'}).join('')+'</div>';
+ const date=ymd(ds[S.sel]),x=dayWid(date),wid=x.wid,nx=nextUp(date),L=lastDone(date);
+ h+='<p class="small">'+(L?'Último treino: <b>'+esc(WK[L.workout].n)+'</b> em '+br(L.date)+'. ':'')+'Próximo da sequência: <b>'+esc(WK[nx].n)+'</b>. Faltou um dia? A sequência espera por você.</p>';
+ h+='<div class="pick"><label for="wsel">'+DL[S.sel]+', '+br(date)+':</label><select id="wsel" data-act="setday"><option value="__auto"'+((S.plan.dates||{})[date]?'':' selected')+'>Automático'+(date>=td?' (próximo: '+esc(WK[nx].n)+')':'')+'</option><option value="rest"'+(x.how==='rest'?' selected':'')+'>Descanso</option>'+wOpts(x.how==='chosen'?wid:'')+'</select></div>';
+ if(!wid)return h+'<div class="empty"><h2>'+(x.how==='rest'?'Dia de descanso':'Nada registrado')+'</h2>Escolha um treino acima para treinar ou registrar este dia. Descanso também faz o músculo crescer: um cardio leve de 20–30 min cai bem.</div>';
+ const ph=phaseTxt(date,wid),se=sess(date,wid);
+ h+='<div class="phase"><h2>'+esc(WK[wid].n)+(WK[wid].d?' · '+esc(WK[wid].d):'')+'</h2><p><b>'+ph[0]+'.</b> '+ph[1]+'</p></div>';
+ h+=items(wid).map((it,i)=>card(wid,i,it,date,se)).join('');
+ h+='<div class="box">'+(se.done?'<h2>Treino concluído</h2><p class="small">Marcado'+(se.doneAt?' às '+new Date(se.doneAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'. O próximo da sequência passa a ser o seguinte.</p><button class="chip" data-act="done">Desmarcar</button>':'<h2>Terminou?</h2><p class="small">Marque como concluído para salvar o dia treinado na nuvem e avançar a sequência.</p><button class="cta" data-act="done">Concluir treino</button>')+'</div>';
+ h+='<p class="small">Tudo salva sozinho enquanto você digita. Drop: depois da série, tire peso e continue sem descanso; anote cada parte.</p>';
+ return h}
+
+function card(wid,i,it,date,se){const id=it.id,e=EX[id],p=presc(date,wid,it),en=se.entries[id]||{},L=lastFor(id,date);
+ const n=Math.max(p.sets,(en.sets||[]).length);const isT=e.eq==='tempo',isH=e.eq==='halter';
+ let h='<div class="ex" id="c-'+i+'"><div class="exh"><span class="num">'+(i+1)+'</span><div><h3>'+esc(e.n)+'</h3><div class="tags"><span class="tag">'+MUS[e.m]+'</span><span class="tag">'+EQ[e.eq]+'</span>'+(e.t?'<span class="tag t">Tier '+e.t+'</span>':'')+'</div></div><button class="swapb" data-act="swap" data-v="'+i+'">Trocar</button></div>';
+ if(S.swapOpen===i){const al=Object.entries(EX).filter(([k,x])=>x.m===e.m&&k!==id);h+='<div class="alts">'+(al.length?al.map(([k,x])=>'<button data-act="swapto" data-i="'+i+'" data-v="'+k+'">'+esc(x.n)+' <span class="small">· '+EQ[x.eq]+(x.t?' · Tier '+x.t:'')+'</span></button>').join(''):'<span class="small">Sem alternativas cadastradas para esse músculo.</span>')+((S.plan.swaps?.[wid]||{})[i]?'<button data-act="swapto" data-i="'+i+'" data-v="">Voltar ao original: '+esc(EX[it.base].n)+'</button>':'')+'</div>'}
+ h+='<div class="pres">'+p.sets+' × '+p.r[0]+'–'+p.r[1]+(isT?' s':'')+' <span>· '+(isT||!p.rir?'':'sobrando '+esc(p.rir)+' reps · ')+'descanso '+esc(p.rest)+(p.deload?' · deload':'')+'</span></div>'+(it.adj?'<p class="tip"><b>Ajuste:</b> '+esc(it.adj)+'</p>':'');
+ h+='<details data-act="det" data-v="'+id+'"'+(S.open[id]?' open':'')+'><summary>Como fazer</summary><ol>'+e.how.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(e.s?'<p class="tip">Também trabalha: '+esc(e.s)+'.</p>':'')+(e.tip?'<p class="tip">'+esc(e.tip)+'</p>':'')+(e.why?'<p class="why">'+esc(e.why)+'</p>':'')+'<p class="tip"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.n+' execução correta')+'" target="_blank" rel="noopener">Ver vídeos de execução no YouTube</a></p></details>';
+ if(L)h+='<div class="last">Última vez ('+br(L.date)+'): '+esc(setsTxt(id,L.entries[id]))+'</div>';
+ h+='<div class="sug">'+sug(id,date,p)+'</div><div class="sets">';
+ for(let s=0;s<n;s++){const st=(en.sets||[])[s]||{};
+  h+='<div class="set"><span class="sn">Série '+(s+1)+'</span>'+(isT?'<label>segundos<input id="'+id+'-'+s+'-r" inputmode="numeric" data-k="reps" data-ex="'+id+'" data-s="'+s+'" data-d="-1" value="'+esc(st.reps??'')+'"></label><span></span>':'<label>'+(isH?'kg cada lado':e.eq==='corpo'?'kg extra':'kg')+'<input id="'+id+'-'+s+'-k" inputmode="decimal" data-k="kg" data-ex="'+id+'" data-s="'+s+'" data-d="-1" value="'+esc(st.kg??'')+'"></label><label>reps<input id="'+id+'-'+s+'-r" inputmode="numeric" data-k="reps" data-ex="'+id+'" data-s="'+s+'" data-d="-1" value="'+esc(st.reps??'')+'"></label>')+(isT?'<span></span>':'<button data-act="adddrop" data-ex="'+id+'" data-s="'+s+'">+ drop</button>')+'</div>';
+  if(isH)h+='<div class="tot" id="t-'+id+'-'+s+'">'+(num(st.kg)!=null?'Total: '+fmt(num(st.kg)*2)+' kg':'')+'</div>';
+  (st.d||[]).forEach((d,j)=>{h+='<div class="set drop"><span class="sn">↳ drop</span><label>'+(isH?'kg cada lado':'kg')+'<input id="'+id+'-'+s+'-d'+j+'-k" inputmode="decimal" data-k="kg" data-ex="'+id+'" data-s="'+s+'" data-d="'+j+'" value="'+esc(d.kg??'')+'"></label><label>reps<input id="'+id+'-'+s+'-d'+j+'-r" inputmode="numeric" data-k="reps" data-ex="'+id+'" data-s="'+s+'" data-d="'+j+'" value="'+esc(d.reps??'')+'"></label><button data-act="rmdrop" data-ex="'+id+'" data-s="'+s+'" data-v="'+j+'" aria-label="Remover drop">✕</button></div>'})}
+ h+='</div><div class="row2"><button data-act="addset" data-ex="'+id+'">+ série</button>'+(n>1?'<button data-act="rmset" data-ex="'+id+'">− série</button>':'')+'</div>';
+ h+='<textarea id="'+id+'-note" data-k="note" data-ex="'+id+'" placeholder="Observações (dor, ajuste de banco, sensação…)" rows="1">'+esc(en.note||'')+'</textarea></div>';
+ return h}
+
+function cur(){const ds=weekDates(S.wOff),date=ymd(ds[S.sel]),wid=dayWid(date).wid;return{date,wid}}
+function entry(exId){const{date,wid}=cur(),id=sid(date,wid);if(!S.sessions[id])S.sessions[id]={id,date,workout:wid,entries:{}};const s=S.sessions[id];
+ const it=items(wid).find(x=>x.id===exId)||{id:exId},p=presc(date,wid,it);
+ if(!s.entries[exId])s.entries[exId]={sets:[...Array(p.sets)].map(()=>({kg:'',reps:''}))};s.entries[exId].alvo={sets:p.sets,r:p.r,rir:p.rir};return[s,s.entries[exId]]}
+function rerenderCard(exId){const{date,wid}=cur(),list=items(wid),i=list.findIndex(x=>x.id===exId);const el=document.getElementById('c-'+i);if(!el)return render();const t=document.createElement('div');t.innerHTML=card(wid,i,list[i],date,sess(date,wid));el.replaceWith(t.firstChild)}
+
+function vSemana(){const pg=S.plan.prog||'pplul';
+ let h='<div class="box"><h2>Programa ativo</h2><p class="small">Define a sequência que o app sugere. Em qualquer dia você pode escolher outro treino na aba Treino.</p><select id="prog" data-act="prog" style="width:100%">'+Object.entries(PROG).map(([k,p])=>'<option value="'+k+'"'+(k===pg?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</select><p>Sequência: <b>'+PROG[pg].seq.map(k=>esc(WK[k].n)).join(' → ')+'</b>, e recomeça.</p>'+(pg==='pplul'?'<p class="small">Semana ideal: Seg Upper, Ter Lower, Qua descanso, Qui Push, Sex Pull, Sáb Legs, Dom descanso. Cada músculo é treinado 2x por semana.</p>':'')+'</div>';
+ h+='<div class="box"><h2>Mês de retorno</h2><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ret" data-act="ret"'+(S.plan.ret!==false?' checked':'')+' style="width:22px;height:22px"> Aplicar as fases do retorno nas 4 primeiras semanas</label><p class="small">Com isso ligado, qualquer treino (inclusive o PPLUL) usa menos séries e mais repetições sobrando até a semana 4. Recomendado depois de 12 meses parado.</p><label for="start">Início do retorno</label><br><input type="date" id="start" data-act="start" value="'+esc(S.plan.start||START)+'"></div>';
+ h+='<div class="box"><h2>Bloco PPLUL de 6 semanas</h2><label for="pstart">Início do bloco</label><br><input type="date" id="pstart" data-act="pstart" value="'+esc(S.plan.pstart||DEF.pstart)+'"><div style="margin-top:10px">'+[['Sem. 1','Adaptação: sobrando 2–3',45],['Sem. 2–5','Sobrecarga progressiva',100],['Sem. 6','Deload: metade das séries',35]].map(([a,b,c])=>'<div class="bar"><span>'+a+'</span><div style="width:'+c+'%">'+b+'</div></div>').join('')+'</div><p class="small">Depois da semana 6 o ciclo recomeça. Progressão dupla: bateu o teto de repetições em todas as séries, sobe 1–2 kg (superiores) ou 2–5 kg (inferiores).</p></div>';
+ h+='<div class="box"><h2>Os treinos</h2>'+Object.values(PROG).map(p=>'<p class="small" style="margin-top:12px">'+esc(p.n)+'</p>'+p.seq.map(k=>{const w=WK[k];return'<p><b>'+esc(w.n)+':</b> '+w.ex.map(x=>{const o=typeof x==='string'?{id:x}:x;return esc(EX[o.id].n)+(o.sets?' ('+o.sets+'×'+o.r[0]+'–'+o.r[1]+')':'')}).join(', ')+'</p>'}).join('')).join('')+'</div>';
+ return h}
+
+const PR=[['Perto da falha, não na falha','Terminar as séries com 1–3 repetições sobrando dá praticamente o mesmo resultado que ir à falha, com menos cansaço e risco. As evidências atuais não mostram vantagem clara em exaurir o músculo.','https://www.cnnbrasil.com.br/saude/fazer-exercicios-com-videos-da-internet-funciona-veja-riscos-e-beneficios/','CNN Brasil'],
+['Máquina ou peso livre: os dois funcionam','Uma revisão de 2023 na Medicine & Science in Sports & Exercise encontrou ganhos de força e massa equivalentes. Escolha o que for confortável para as suas articulações e fácil de progredir.','https://barbend.com/?p=222742','BarBend'],
+['Valorize a parte alongada','Treinar o músculo na posição alongada parece render mais crescimento. Um estudo de 2025 com treinados (Wolf, Schoenfeld, Nippard e outros) viu parciais na parte alongada empatarem com a amplitude completa. Na prática: amplitude completa, sem cortar a parte de baixo.','https://peerj.com/articles/18904','PeerJ'],
+['A evidência ainda não é unânime','A Stronger by Science lembra que os estudos sobre alongamento ainda são poucos e variam por músculo. Panturrilha e posteriores são onde o efeito aparece com mais clareza.','https://www.strongerbyscience.com/stretch-mediated-hypertrophy/','Stronger by Science'],
+['Como os melhores exercícios foram escolhidos','Os rankings de Jeff Nippard, o canal de treino baseado em ciência mais assistido do YouTube, avaliam cada exercício por estímulo no músculo, conforto articular e potencial de progressão. As marcações "Tier" vêm daí.','https://generationiron.com/best-exercises-per-muscle-group-jeff-nippard/','Generation Iron'],
+['Progressão dupla','Fique na mesma carga e aumente as repetições até o topo da faixa em todas as séries. Aí suba a carga e recomece embaixo da faixa. É a regra que o app usa nas sugestões.','','']];
+function vBiblio(){const q=S.q.toLowerCase();
+ let h='<div class="box"><h2>O que a ciência e os melhores canais dizem</h2>'+PR.map(p=>'<p><b>'+p[0]+'.</b> '+p[1]+(p[2]?' <a href="'+p[2]+'" target="_blank" rel="noopener">'+p[3]+'</a>':'')+'</p>').join('')+'<p class="small">Vídeo recomendado: <a href="https://www.youtube.com/watch?v=XFpT41748hM" target="_blank" rel="noopener">Jeff Nippard: os melhores exercícios para cada músculo</a>.</p></div>';
+ h+='<input type="search" id="q" data-act="q" placeholder="Buscar exercício" value="'+esc(S.q)+'" style="width:100%">';
+ h+='<div class="chips">'+[['todos','Todos'],...Object.entries(MUS)].map(([k,v])=>'<button class="chip'+(S.lib===k?' on':'')+'" data-act="libm" data-v="'+k+'">'+v+'</button>').join('')+'</div><div id="libl">'+libList(q)+'</div>';
+ return h}
+function libList(q){const items=Object.entries(EX).filter(([k,e])=>(S.lib==='todos'||e.m===S.lib)&&(!q||e.n.toLowerCase().includes(q)));
+ const tr={'S+':0,S:1,A:2};items.sort((a,b)=>a[1].m===b[1].m?(tr[a[1].t]??3)-(tr[b[1].t]??3):Object.keys(MUS).indexOf(a[1].m)-Object.keys(MUS).indexOf(b[1].m));
+ return items.map(([k,e])=>'<div class="ex"><div class="exh"><div><h3>'+esc(e.n)+'</h3><div class="tags"><span class="tag">'+MUS[e.m]+'</span><span class="tag">'+EQ[e.eq]+'</span><span class="tag">'+e.r[0]+'–'+e.r[1]+(e.eq==='tempo'?' s':' reps')+'</span>'+(e.t?'<span class="tag t">Tier '+e.t+'</span>':'')+'</div></div></div><ol>'+e.how.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(e.s?'<p class="tip">Também trabalha: '+esc(e.s)+'.</p>':'')+(e.tip?'<p class="tip">'+esc(e.tip)+'</p>':'')+(e.why?'<p class="why">'+esc(e.why)+'</p>':'')+'<p class="tip"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.n+' execução correta')+'" target="_blank" rel="noopener">Ver vídeos no YouTube</a></p></div>').join('')||'<div class="empty">Nenhum exercício encontrado.</div>'}
+
+function e1(kg,r){return kg*(1+r/30)}
+function hist(exId){return Object.values(S.sessions).filter(s=>validSets(s.entries?.[exId]).length).sort((a,b)=>a.date<b.date?-1:1).map(s=>{const ss=validSets(s.entries[exId]);const best=Math.max(...ss.map(x=>e1(num(x.kg)||0,num(x.reps)||0)));const top=Math.max(...ss.map(x=>num(x.kg)||0));return{date:s.date,best,top,txt:setsTxt(exId,s.entries[exId])}})}
+function vEvo(){const used=Object.keys(EX).filter(k=>Object.values(S.sessions).some(s=>validSets(s.entries?.[k]).length));
+ const all=Object.values(S.sessions).filter(s=>Object.keys(s.entries||{}).some(k=>validSets(s.entries[k]).length)).sort((a,b)=>a.date<b.date?1:-1);
+ if(!used.length)return'<div class="empty"><h2>Sem registros ainda</h2>Assim que você anotar cargas e repetições na aba Treino, a evolução de cada exercício aparece aqui.</div>';
+ if(!S.evo||!used.includes(S.evo))S.evo=used[0];
+ const H=hist(S.evo),e=EX[S.evo];
+ let h='<div class="pick"><label for="evs">Exercício:</label><select id="evs" data-act="evo">'+used.map(k=>'<option value="'+k+'"'+(k===S.evo?' selected':'')+'>'+esc(EX[k].n)+'</option>').join('')+'</select></div>';
+ if(H.length>1&&e.eq!=='tempo'){const d=H[H.length-1].best-H[0].best;h+='<div class="phase"><h2>'+(d>=0?'+':'')+fmt(Math.round(d*10)/10)+' kg de força estimada</h2><p>Do primeiro registro ('+br(H[0].date)+') ao último ('+br(H[H.length-1].date)+'), pela fórmula de Epley'+(e.eq==='halter'?', por lado':'')+'.</p></div>'}
+ h+='<svg id="chart" role="img" aria-label="Evolução da força estimada"></svg>';
+ h+='<div class="scroll"><table><thead><tr><th>Data</th><th>Séries (kg × reps)</th><th>Força est.</th></tr></thead><tbody>'+H.slice().reverse().map(x=>'<tr><td>'+br(x.date)+'</td><td>'+esc(x.txt)+'</td><td>'+(e.eq==='tempo'?'—':fmt(Math.round(x.best*10)/10))+'</td></tr>').join('')+'</tbody></table></div>';
+ h+='<div class="box"><h2>Treinos registrados</h2><p class="small">'+all.length+' treino(s). Para eu analisar sua evolução no chat, é só pedir: eu leio estes registros direto. Ou copie o resumo e cole lá.</p><button class="cta" data-act="copy">Copiar resumo</button> <span id="copied" class="small"></span>'+'<ul>'+all.slice(0,12).map(s=>'<li>'+br(s.date)+' · '+esc(WK[s.workout]?.n||s.workout)+'</li>').join('')+'</ul></div>';
+ return h}
+let ro;
+function drawChart(){const svg=document.getElementById('chart');if(!svg)return;const H=hist(S.evo);const e=EX[S.evo];
+ const draw=()=>{const W=svg.clientWidth||320,Ht=200,p=28;const vals=H.map(x=>e.eq==='tempo'?Math.max(...validSets(S.sessions[sid(x.date,Object.values(S.sessions).find(s=>s.date===x.date&&s.entries?.[S.evo])?.workout)]?.entries?.[S.evo]).map(s=>num(s.reps)||0)):x.best);
+  if(vals.length<2){svg.innerHTML='<text x="8" y="100" fill="currentColor" font-size="14">Registre mais um treino para ver a linha.</text>';return}
+  const mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;const X=i=>p+i*(W-2*p)/(vals.length-1),Y=v=>Ht-p-(v-mn)/rg*(Ht-2*p);
+  svg.setAttribute('viewBox','0 0 '+W+' '+Ht);
+  svg.innerHTML='<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="'+vals.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>'+vals.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="var(--acc)"/>').join('')+'<text x="'+X(0)+'" y="'+(Ht-6)+'" fill="currentColor" font-size="12">'+br(H[0].date)+'</text><text x="'+X(vals.length-1)+'" y="'+(Ht-6)+'" fill="currentColor" font-size="12" text-anchor="end">'+br(H[H.length-1].date)+'</text><text x="'+X(vals.length-1)+'" y="'+(Y(vals[vals.length-1])-10)+'" fill="currentColor" font-size="13" font-weight="600" text-anchor="end">'+fmt(Math.round(vals[vals.length-1]*10)/10)+'</text>'};
+ ro?.disconnect();ro=new ResizeObserver(draw);ro.observe(svg)}
+function summary(){return Object.values(S.sessions).filter(s=>Object.keys(s.entries||{}).some(k=>validSets(s.entries[k]).length)).sort((a,b)=>a.date<b.date?-1:1).map(s=>br(s.date)+' '+(WK[s.workout]?.n||s.workout)+'\n'+Object.keys(s.entries).filter(k=>EX[k]&&validSets(s.entries[k]).length).map(k=>'- '+EX[k].n+(EX[k].eq==='halter'?' (kg por lado)':'')+': '+setsTxt(k,s.entries[k])+(s.entries[k].note?' | '+s.entries[k].note:'')).join('\n')).join('\n\n')}
+
+const M=document.getElementById('main');
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;S.view=b.dataset.tab;S.swapOpen=null;render();scrollTo(0,0)});
+M.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.tagName==='DETAILS')return;const a=b.dataset.act,v=b.dataset.v;
+ if(a==='day'){S.sel=+v;S.swapOpen=null;render()}
+ else if(a==='woff'){S.wOff+=+v;render()}
+ else if(a==='swap'){S.swapOpen=S.swapOpen===+v?null:+v;render();document.getElementById('c-'+v)?.scrollIntoView({block:'nearest'})}
+ else if(a==='swapto'){const{wid}=cur();S.plan.swaps=S.plan.swaps||{};const sw={...(S.plan.swaps[wid]||{})};if(v)sw[b.dataset.i]=v;else delete sw[b.dataset.i];S.plan.swaps={...S.plan.swaps,[wid]:sw};S.swapOpen=null;savePlan();render()}
+ else if(a==='addset'){const[s,en]=entry(b.dataset.ex);en.sets.push({kg:'',reps:''});touch(s.id);rerenderCard(b.dataset.ex)}
+ else if(a==='rmset'){const[s,en]=entry(b.dataset.ex);if(en.sets.length>1)en.sets.pop();touch(s.id);rerenderCard(b.dataset.ex)}
+ else if(a==='adddrop'){const[s,en]=entry(b.dataset.ex);const st=en.sets[+b.dataset.s]||(en.sets[+b.dataset.s]={kg:'',reps:''});st.d=st.d||[];const k=num(st.kg);st.d.push({kg:k!=null?(EX[b.dataset.ex].eq==='halter'?Math.max(1,Math.round(k*.75)):Math.round(k*.75/2.5)*2.5):'',reps:''});touch(s.id);rerenderCard(b.dataset.ex)}
+ else if(a==='rmdrop'){const[s,en]=entry(b.dataset.ex);en.sets[+b.dataset.s].d.splice(+v,1);touch(s.id);rerenderCard(b.dataset.ex)}
+ else if(a==='libm'){S.lib=v;render()}
+ else if(a==='done'){const{date,wid}=cur(),id=sid(date,wid);if(!S.sessions[id])S.sessions[id]={id,date,workout:wid,entries:{}};const se=S.sessions[id];se.done=!se.done;se.doneAt=se.done?new Date().toISOString():null;if(se.done&&!(S.plan.dates||{})[date])S.plan.dates={...(S.plan.dates||{}),[date]:wid},savePlan();touch(id);const y=scrollY;render();scrollTo(0,y)}
+ else if(a==='copy'){try{await navigator.clipboard.writeText(summary());document.getElementById('copied').textContent='Copiado. Cole no chat.'}catch(err){document.getElementById('copied').textContent='Não deu para copiar aqui. Peça a análise no chat que eu leio os registros.'}}});
+M.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.v)S.open[d.dataset.v]=d.open},true);
+M.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.act==='q'){S.q=t.value;document.getElementById('libl').innerHTML=libList(t.value.toLowerCase());return}
+ if(!t.dataset.ex)return;const[s,en]=entry(t.dataset.ex);
+ if(t.dataset.k==='note'){en.note=t.value;touch(s.id);return}
+ const si=+t.dataset.s,di=+t.dataset.d;while(en.sets.length<=si)en.sets.push({kg:'',reps:''});const st=en.sets[si];
+ const tgt=di<0?st:(st.d[di]);tgt[t.dataset.k]=t.value.trim();
+ if(di<0&&t.dataset.k==='kg'){const tt=document.getElementById('t-'+t.dataset.ex+'-'+si);if(tt){const k=num(t.value);tt.textContent=k!=null?'Total: '+fmt(k*2)+' kg':''}}
+ touch(s.id)});
+M.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;
+ if(a==='setday'){const dt=cur().date,d={...(S.plan.dates||{})};if(t.value==='__auto')delete d[dt];else d[dt]=t.value;S.plan.dates=d;S.swapOpen=null;savePlan();render()}
+ else if(a==='prog'){S.plan.prog=t.value;savePlan();render()}
+ else if(a==='ret'){S.plan.ret=t.checked;savePlan()}
+ else if(a==='pstart'&&t.value){S.plan.pstart=t.value;savePlan()}
+ else if(a==='start'&&t.value){S.plan.start=t.value;savePlan()}
+ else if(a==='evo'){S.evo=t.value;render()}});
+
+function focused(){const a=document.activeElement;return a&&M.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)}
+let pend=false;function soft(){if(focused()){pend=true;return}pend=false;const y=scrollY;render();scrollTo(0,y)}
+M.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!focused())soft()},50));
+
+function start(hd){
+ try{const c=JSON.parse(localStorage.getItem('treino-v1')||'null');if(c){S.plan={...DEF,...c.plan};S.sessions=c.sessions||{}}}catch(e){}
+ if(hd&&hd.ui){Object.assign(S,{view:hd.ui.view,sel:hd.ui.sel,wOff:hd.ui.wOff})}
+ if(hd&&hd.pend){for(const[k,v]of Object.entries(hd.pend)){if(k==='__plan')S.plan=v;else S.sessions[k]=v;dirty.add(k)}}
+ render();status();
+ self.claude?.hot?.snapshot?.(()=>({ui:{view:S.view,sel:S.sel,wOff:S.wOff},pend:Object.fromEntries([...dirty,...inflight].map(k=>[k,k==='__plan'?S.plan:S.sessions[k]]).filter(x=>x[1]))}));
+ const to=setTimeout(()=>{if(mode!=='db'){mode='local';status()}},10000);
+ (async()=>{try{db=self.claude?.use?await self.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(to);mode='local';status();return}
+  db.doc('config/plan').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;if(s.exists&&!dirty.has('__plan')&&!inflight.has('__plan')){const v=JSON.parse(JSON.stringify(s.data()));if(JSON.stringify(v)!==JSON.stringify(S.plan)){S.plan={...DEF,...v};cache();soft()}}planReady=true;if(dirty.has('__plan'))flush('__plan')},()=>{});
+  db.collection('sessions').onSnapshot(snap=>{let ch=false;for(const d of snap.docs){const v=JSON.parse(JSON.stringify(d.data()));const id=v.id||d.id;if(dirty.has(id)||inflight.has(id))continue;if(JSON.stringify(S.sessions[id])!==JSON.stringify(v)){S.sessions[id]=v;ch=true}}
+   if(!snap.metadata?.fromCache&&!ready){ready=true;mode='db';clearTimeout(to);[...dirty].forEach(flush)}
+   if(ready){mode='db'}status();if(ch){cache();soft()}},()=>{mode='local';status()});
+ })()}
+const hot=self.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
