@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meu treino</title>
-<meta name="claude:search" content="App de treino de musculação: escolha o treino de cada dia da semana (Upper, Lower, Push, Pull, Legs, Superior/Inferior ou full body), seguindo uma sequência que não se perde quando você falta, veja os exercícios com explicação de execução, séries e repetições, e registre a carga e as repetições de cada série, com peso por lado para halteres e drop sets. Sugere quando subir carga ou repetições, mostra a evolução por exercício e tem uma biblioteca de exercícios por músculo. Parecido com um diário de treino ou um app de academia.">
+<meta name="claude:search" content="App de treino de musculação: escolha o treino de cada dia da semana (Upper, Lower, Push, Pull, Legs, Superior/Inferior ou full body), seguindo uma sequência que não se perde quando você falta, veja os exercícios com explicação de execução, séries e repetições, e registre a carga e as repetições de cada série, com peso por lado para halteres e drop sets. Sugere quando subir carga ou repetições, conta as séries semanais por músculo, avisa quando trocar um exercício estagnado, mostra a evolução por exercício e tem uma biblioteca de exercícios por músculo. Parecido com um diário de treino ou um app de academia.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d2731">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -102,7 +102,7 @@ th{color:var(--mut);font-weight:600}
 #chart{width:100%;height:200px;display:block}
 .cta{min-height:44px;border:0;background:var(--acc);color:#fff;border-radius:12px;padding:0 16px;font-weight:600}
 .small{font-size:13px;color:var(--mut)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--sup);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sup);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{background:none;border:0;color:#c9d1d8;min-height:60px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
@@ -112,6 +112,7 @@ nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
 <nav id="nav">
 <button data-tab="treino" class="on"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Treino</button>
 <button data-tab="semana"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Programa</button>
+<button data-tab="coach"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></svg>Treinador</button>
 <button data-tab="biblio"><svg viewBox="0 0 24 24"><path d="M4 5h6v15H4zM14 5h6v15h-6z"/></svg>Exercícios</button>
 <button data-tab="evo"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Evolução</button>
 </nav>
@@ -184,7 +185,7 @@ legs:{n:'Legs',p:'pplul',d:'Inferiores, foco em posterior e glúteos',ex:[it('st
 function it(id,sets,lo,hi,rir,rest,adj){return{id,sets,r:[lo,hi],rir,rest,adj}}
 const PROG={pplul:{n:'PPLUL 5x (Upper/Lower + Push/Pull/Legs)',seq:['upper','lower','push','pull','legs']},retorno:{n:'Retorno 4x (Superior/Inferior)',seq:['sup1','inf1','sup2','inf2']},full:{n:'Full body 3x',seq:['fbA','fbB']}};
 for(const k of['sup1','inf1','sup2','inf2','fbA','fbB'])WK[k].p='retorno';
-const DEF={dates:{},swaps:{},start:START,pstart:'2027-01-15',prog:'pplul',ret:true};
+const DEF={dates:{},swaps:{},extra:{},since:{},start:START,pstart:'2027-01-15',prog:'pplul',ret:true};
 const DN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const DL=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const COMP=new Set(['supino_barra','supino_halter','supino_incl','supino_maq','paralelas','puxada','barra_fixa','remada_curvada','remada_baixa','remada_uni','remada_apoio','desenv_halter','desenv_maq','agachamento','hack','leg_press','bulgaro','afundo','stiff','hip_thrust']);
@@ -204,7 +205,7 @@ const dirty=new Set(),inflight=new Set(),timers={};
 
 function weekDates(off){const t=today();const m=new Date(t);m.setDate(t.getDate()-((t.getDay()+6)%7)+7*off);return[...Array(7)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d})}
 function weekNo(date){const diff=Math.floor((pd(date)-pd(S.plan.start||START))/864e5);return diff<0?0:Math.floor(diff/7)+1}
-function items(wid){const sw=(S.plan.swaps||{})[wid]||{};return WK[wid].ex.map((x,i)=>{const o=typeof x==='string'?{id:x}:x;const s=sw[i];return{...o,base:o.id,id:s&&EX[s]?s:o.id}})}
+function items(wid){const sw=(S.plan.swaps||{})[wid]||{};const base=WK[wid].ex.map(x=>typeof x==='string'?{id:x}:x);const ex=((S.plan.extra||{})[wid]||[]).filter(k=>EX[k]).map(k=>({id:k,sets:3,r:EX[k].r,rir:'1–2',rest:COMP.has(k)?'2 min':'1–1,5 min',extra:true}));return base.concat(ex).map((o,i)=>{const s=sw[i];return{...o,base:o.id,id:s&&EX[s]?s:o.id}})}
 function blockWeek(date){const diff=Math.floor((pd(date)-pd(S.plan.pstart||DEF.pstart))/864e5);return diff<0?1:(Math.floor(diff/7)%6)+1}
 function inReturn(date){const w=weekNo(date);return S.plan.ret!==false&&w>=1&&w<=4}
 function presc(date,wid,it){const id=it.id,e=EX[id],w=weekNo(date);const rest=it.rest||(COMP.has(id)?'90–120 s':'60–90 s');
@@ -254,8 +255,8 @@ async function flush(id){if(!db||!ready||inflight.has(id)||!dirty.has(id)){statu
 function savePlan(){if(mode==='db'&&!planReady){dirty.add('__plan');}touch('__plan')}
 
 function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.view));
- const t={treino:'Meu treino',semana:'Meu programa',biblio:'Exercícios',evo:'Evolução'};document.getElementById('vtitle').textContent=t[S.view];
- const m=document.getElementById('main');m.innerHTML=S.view==='treino'?vTreino():S.view==='semana'?vSemana():S.view==='biblio'?vBiblio():vEvo();
+ const t={coach:'Treinador',treino:'Meu treino',semana:'Meu programa',biblio:'Exercícios',evo:'Evolução'};document.getElementById('vtitle').textContent=t[S.view];
+ const m=document.getElementById('main');m.innerHTML=S.view==='treino'?vTreino():S.view==='semana'?vSemana():S.view==='biblio'?vBiblio():S.view==='coach'?vCoach():vEvo();
  if(S.view==='evo')drawChart()}
 const short=n=>n.replace('Superior ','Sup ').replace('Inferior ','Inf ').replace('Full body ','FB ');
 function wOpts(sel){return Object.entries(PROG).map(([pk,p])=>'<optgroup label="'+esc(p.n)+'">'+p.seq.map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+esc(WK[k].n)+(WK[k].d?' · '+esc(WK[k].d):'')+'</option>').join('')+'</optgroup>').join('')}
@@ -275,7 +276,7 @@ function vTreino(){const ds=weekDates(S.wOff),td=ymd(today());
 
 function card(wid,i,it,date,se){const id=it.id,e=EX[id],p=presc(date,wid,it),en=se.entries[id]||{},L=lastFor(id,date);
  const n=Math.max(p.sets,(en.sets||[]).length);const isT=e.eq==='tempo',isH=e.eq==='halter';
- let h='<div class="ex" id="c-'+i+'"><div class="exh"><span class="num">'+(i+1)+'</span><div><h3>'+esc(e.n)+'</h3><div class="tags"><span class="tag">'+MUS[e.m]+'</span><span class="tag">'+EQ[e.eq]+'</span>'+(e.t?'<span class="tag t">Tier '+e.t+'</span>':'')+'</div></div><button class="swapb" data-act="swap" data-v="'+i+'">Trocar</button></div>';
+ let h='<div class="ex" id="c-'+i+'"><div class="exh"><span class="num">'+(i+1)+'</span><div><h3>'+esc(e.n)+'</h3><div class="tags"><span class="tag">'+MUS[e.m]+'</span><span class="tag">'+EQ[e.eq]+'</span>'+(e.t?'<span class="tag t">Tier '+e.t+'</span>':'')+'</div></div><button class="swapb" data-act="swap" data-v="'+i+'">Trocar</button></div>'+(it.extra?'<p class="tip">Adicionado pelo treinador. <button class="chip" data-act="rmextra" data-v="'+it.base+'">Remover</button></p>':'')+(()=>{const c=coachFor(wid,i,id);return c?'<div class="sug" style="border-style:dashed"><b>Treinador:</b> '+esc(c.txt)+(c.alt?' <button class="chip" data-act="swapto" data-i="'+i+'" data-v="'+c.alt+'">Trocar agora</button>':'')+'</div>':''})();
  if(S.swapOpen===i){const al=Object.entries(EX).filter(([k,x])=>x.m===e.m&&k!==id);h+='<div class="alts">'+(al.length?al.map(([k,x])=>'<button data-act="swapto" data-i="'+i+'" data-v="'+k+'">'+esc(x.n)+' <span class="small">· '+EQ[x.eq]+(x.t?' · Tier '+x.t:'')+'</span></button>').join(''):'<span class="small">Sem alternativas cadastradas para esse músculo.</span>')+((S.plan.swaps?.[wid]||{})[i]?'<button data-act="swapto" data-i="'+i+'" data-v="">Voltar ao original: '+esc(EX[it.base].n)+'</button>':'')+'</div>'}
  h+='<div class="pres">'+p.sets+' × '+p.r[0]+'–'+p.r[1]+(isT?' s':'')+' <span>· '+(isT||!p.rir?'':'sobrando '+esc(p.rir)+' reps · ')+'descanso '+esc(p.rest)+(p.deload?' · deload':'')+'</span></div>'+(it.adj?'<p class="tip"><b>Ajuste:</b> '+esc(it.adj)+'</p>':'');
  h+='<details data-act="det" data-v="'+id+'"'+(S.open[id]?' open':'')+'><summary>Como fazer</summary><ol>'+e.how.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+(e.s?'<p class="tip">Também trabalha: '+esc(e.s)+'.</p>':'')+(e.tip?'<p class="tip">'+esc(e.tip)+'</p>':'')+(e.why?'<p class="why">'+esc(e.why)+'</p>':'')+'<p class="tip"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.n+' execução correta')+'" target="_blank" rel="noopener">Ver vídeos de execução no YouTube</a></p></details>';
@@ -300,6 +301,51 @@ function vSemana(){const pg=S.plan.prog||'pplul';
  h+='<div class="box"><h2>Mês de retorno</h2><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ret" data-act="ret"'+(S.plan.ret!==false?' checked':'')+' style="width:22px;height:22px"> Aplicar as fases do retorno nas 4 primeiras semanas</label><p class="small">Com isso ligado, qualquer treino (inclusive o PPLUL) usa menos séries e mais repetições sobrando até a semana 4. Recomendado depois de 12 meses parado.</p><label for="start">Início do retorno</label><br><input type="date" id="start" data-act="start" value="'+esc(S.plan.start||START)+'"></div>';
  h+='<div class="box"><h2>Bloco PPLUL de 6 semanas</h2><label for="pstart">Início do bloco</label><br><input type="date" id="pstart" data-act="pstart" value="'+esc(S.plan.pstart||DEF.pstart)+'"><div style="margin-top:10px">'+[['Sem. 1','Adaptação: sobrando 2–3',45],['Sem. 2–5','Sobrecarga progressiva',100],['Sem. 6','Deload: metade das séries',35]].map(([a,b,c])=>'<div class="bar"><span>'+a+'</span><div style="width:'+c+'%">'+b+'</div></div>').join('')+'</div><p class="small">Depois da semana 6 o ciclo recomeça. Progressão dupla: bateu o teto de repetições em todas as séries, sobe 1–2 kg (superiores) ou 2–5 kg (inferiores).</p></div>';
  h+='<div class="box"><h2>Os treinos</h2>'+Object.values(PROG).map(p=>'<p class="small" style="margin-top:12px">'+esc(p.n)+'</p>'+p.seq.map(k=>{const w=WK[k];return'<p><b>'+esc(w.n)+':</b> '+w.ex.map(x=>{const o=typeof x==='string'?{id:x}:x;return esc(EX[o.id].n)+(o.sets?' ('+o.sets+'×'+o.r[0]+'–'+o.r[1]+')':'')}).join(', ')+'</p>'}).join('')).join('')+'</div>';
+ return h}
+
+const SEC={supino_barra:['triceps','ombro_ant'],supino_halter:['triceps','ombro_ant'],supino_incl:['ombro_ant','triceps'],supino_maq:['triceps','ombro_ant'],paralelas:['triceps','ombro_ant'],puxada:['biceps'],puxada_tri:['biceps'],barra_fixa:['biceps'],remada_curvada:['biceps','ombro_post','trap'],remada_baixa:['biceps','ombro_post'],remada_uni:['biceps'],remada_apoio:['biceps','ombro_post','trap'],desenv_halter:['triceps','ombro_lat'],desenv_maq:['triceps','ombro_lat'],face_pull:['trap'],cruc_inv:['trap'],agachamento:['gluteo'],hack:['gluteo'],leg_press:['gluteo'],bulgaro:['gluteo'],afundo:['gluteo'],stiff:['gluteo'],hip_thrust:['post']};
+const TIER={'S+':0,S:1,A:2};
+const PERWK={pplul:1,retorno:1,full:1.5};
+function addSets(acc,id,n){const e=EX[id];if(!e||!n)return;acc[e.m]=(acc[e.m]||0)+n;(SEC[id]||[]).forEach(m=>acc[m]=(acc[m]||0)+n*.5)}
+function doneSets(from,to){const acc={};Object.values(S.sessions).filter(s=>s.date>=from&&s.date<=to).forEach(s=>Object.keys(s.entries||{}).forEach(k=>addSets(acc,k,(s.entries[k].sets||[]).filter(x=>num(x.reps)!=null).length)));return acc}
+function planSets(){const acc={},pg=S.plan.prog||'pplul';PROG[pg].seq.forEach(w=>items(w).forEach(it=>addSets(acc,it.id,(it.sets||3)*PERWK[pg])));return acc}
+const MINS={ombro_ant:4,trap:4,ombro_post:8,ombro_lat:8,pant:8};
+function usedIds(){const s=new Set();PROG[S.plan.prog||'pplul'].seq.forEach(w=>items(w).forEach(it=>s.add(it.id)));return s}
+function bestAlt(id){const u=usedIds();return Object.entries(EX).filter(([k,x])=>x.m===EX[id].m&&k!==id&&!u.has(k)).sort((a,b)=>(TIER[a[1].t]??3)-(TIER[b[1].t]??3))[0]?.[0]}
+function bestFor(m){const u=usedIds();return Object.entries(EX).filter(([k,x])=>x.m===m&&!u.has(k)&&x.eq!=='tempo').sort((a,b)=>(TIER[a[1].t]??3)-(TIER[b[1].t]??3))[0]?.[0]}
+function homeFor(m){const pg=S.plan.prog||'pplul';const up=['peito','costas','ombro_ant','ombro_lat','ombro_post','biceps','triceps','trap'].includes(m);
+ if(pg==='pplul')return{peito:'push',ombro_ant:'push',ombro_lat:'push',triceps:'push',costas:'pull',ombro_post:'pull',biceps:'pull',trap:'pull',quad:'lower',pant:'lower',post:'legs',gluteo:'legs',abd:'legs'}[m];
+ if(pg==='retorno')return up?'sup2':'inf2';return'fbB'}
+function stall(id){const H=hist(id);if(H.length<4||EX[id].eq==='tempo')return null;const last3=H.slice(-3),prev=H.slice(0,-3);const pb=Math.max(...prev.map(x=>x.best)),lb=Math.max(...last3.map(x=>x.best));
+ if(H[H.length-1].best<pb*.93)return{t:'queda'};if(lb<=pb*1.005)return{t:'estagnado'};return null}
+function since(w,i,id){const k=w+':'+i,s=(S.plan.since||{})[k];if(s)return s;const ds=Object.values(S.sessions).filter(x=>x.workout===w&&validSets(x.entries?.[id]).length).map(x=>x.date).sort();return ds[0]}
+function weeksSince(d){return d?Math.floor((pd(ymd(today()))-pd(d))/864e5/7):0}
+function coachFor(w,i,id){const st=stall(id),age=weeksSince(since(w,i,id)),alt=bestAlt(id);
+ if(st?.t==='queda')return{lv:2,txt:'A força em '+EX[id].n+' caiu mais de 7% em relação ao seu melhor. Sinal de fadiga: confira sono e alimentação e, se repetir, faça uma semana com metade das séries.'};
+ if(st&&alt)return{lv:2,txt:EX[id].n+' não bate recorde há 3 treinos. Hora de variar o estímulo: troque por '+EX[alt].n+'.',alt};
+ if(age>=8&&alt)return{lv:1,txt:'Você faz '+EX[id].n+' há '+age+' semanas. Depois de 30–60 dias vale variar: experimente '+EX[alt].n+'.',alt};
+ return null}
+const UPM=['peito','costas','ombro_ant','ombro_lat','ombro_post','biceps','triceps','trap'];
+function vCoach(){const td=ymd(today()),d7=new Date(today());d7.setDate(d7.getDate()-6);const d28=new Date(today());d28.setDate(d28.getDate()-27);
+ const done=doneSets(ymd(d7),td),m28=doneSets(ymd(d28),td),plan=planSets(),ret=inReturn(td);
+ const tips=[];
+ Object.keys(MUS).forEach(m=>{const p=plan[m]||0;if(m==='abd')return;if(p<(MINS[m]??10)){const x=bestFor(m),w=homeFor(m);if(x&&w&&WK[w])tips.push({lv:1,txt:MUS[m]+': só '+fmt(Math.round(p*2)/2)+' séries por semana no plano. Adicione '+EX[x].n+' ao '+WK[w].n+'.',btn:'<button class="cta" data-act="addextra" data-w="'+w+'" data-v="'+x+'">Adicionar ao '+esc(WK[w].n)+'</button>'})}
+  else if(p>22)tips.push({lv:1,txt:MUS[m]+': '+fmt(p)+' séries por semana no plano. Acima de 20 o ganho extra é pequeno e a recuperação pesa: tire 1 série de algum exercício.'})});
+ PROG[S.plan.prog||'pplul'].seq.forEach(w=>items(w).forEach((it,i)=>{const c=coachFor(w,i,it.id);if(c)tips.push({...c,btn:c.alt?'<button class="cta" data-act="swapto" data-w="'+w+'" data-i="'+i+'" data-v="'+c.alt+'">Trocar no '+esc(WK[w].n)+'</button>':''})}));
+ const pp=(plan.peito||0)/((plan.costas||0)||1),qp=(plan.quad||0)/((plan.post||0)||1);
+ if(pp>1.4)tips.push({lv:1,txt:'Você empurra bem mais do que puxa (peito '+fmt(plan.peito)+' × costas '+fmt(plan.costas)+' séries). Equilibrar protege o ombro e melhora a postura.'});
+ if(qp>1.6)tips.push({lv:1,txt:'Quadríceps tem muito mais volume que posteriores. Um exercício a mais de posterior equilibra a coxa e protege o joelho.'});
+ tips.sort((a,b)=>b.lv-a.lv);
+ const mx=26,zone='<i style="position:absolute;left:'+(10/mx*100)+'%;width:'+(10/mx*100)+'%;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 14%,transparent)"></i>';
+ let h='<div class="phase"><h2>'+(tips.length?tips.length+' ajuste'+(tips.length>1?'s':'')+' sugerido'+(tips.length>1?'s':''):'Treino equilibrado')+'</h2><p>'+(tips.length?'O treinador analisou suas cargas, séries e o tempo de cada exercício.':'Nenhum músculo abaixo do mínimo, nenhum exercício estagnado. Siga progredindo carga.')+(ret?' Você está no mês de retorno: o plano é avaliado com as séries cheias do programa, mas nestas semanas você faz menos de propósito.':'')+'</p></div>';
+ h+=tips.map(t=>'<div class="ex"><p style="margin:0 0 8px">'+(t.lv>1?'<b style="color:var(--acc)">Prioridade.</b> ':'')+esc(t.txt)+'</p>'+(t.btn||'')+'</div>').join('');
+ h+='<div class="box"><h2>Séries por semana, por músculo</h2><p class="small">Barra cheia: o que você fez nos últimos 7 dias. Traço: o que o programa prevê. Faixa clara: 10 a 20 séries, a zona que mais faz crescer (ombro da frente e trapézio já recebem muito trabalho indireto dos compostos, então pedem menos). Exercícios compostos contam meia série para os músculos auxiliares.</p>'+Object.keys(MUS).map(m=>{const d=done[m]||0,p=plan[m]||0;return'<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+MUS[m]+'</span><span class="small">feito '+fmt(Math.round(d*2)/2)+' · plano '+fmt(Math.round(p*2)/2)+' · média 4 sem. '+fmt(Math.round((m28[m]||0)/4*2)/2)+'</span></div><div style="position:relative;height:14px;background:var(--line);border-radius:7px;overflow:hidden">'+zone+'<i style="position:absolute;left:0;top:0;bottom:0;width:'+Math.min(100,d/mx*100)+'%;background:var(--acc);border-radius:7px"></i><i style="position:absolute;top:0;bottom:0;width:3px;left:calc('+Math.min(100,p/mx*100)+'% - 2px);background:var(--ink)"></i></div></div>'}).join('')+'</div>';
+ h+='<div class="box"><h2>Como o treinador decide</h2><ul>'+
+ '<li><b>Carga:</b> progressão dupla em cada exercício. Bateu o teto de repetições em todas as séries, sobe a carga; ficou abaixo da faixa, desce.</li>'+
+ '<li><b>Volume:</b> conta as séries de cada músculo na semana. Menos de 10 é estímulo fraco; entre 12 e 20 é a faixa mais indicada para homens treinados (<a href="https://pubmed.ncbi.nlm.nih.gov/35291645/" target="_blank" rel="noopener">revisão de 2022</a>).</li>'+
+ '<li><b>Troca de exercício:</b> sugere variar quando o exercício passa 3 treinos sem recorde de força, ou depois de 8 semanas. A troca é planejada, para o mesmo músculo, porque trocar demais e ao acaso atrapalha (<a href="https://getfitcraft.com/pt/science/muscle-confusion-myth" target="_blank" rel="noopener">revisão de Kassiano, 2022</a>). Renato Cariani usa a mesma ficha por 30 a 60 dias antes de trocar (<a href="https://www.renatocariani.com.br/7-dicas-fundamentais-para-hipertrofia-em-mulheres/" target="_blank" rel="noopener">site dele</a>).</li>'+
+ '<li><b>Intensidade e técnica:</b> Julio Balestrin insiste em não "treinar mole": carga certa, técnica, cadência e controle em cada repetição (<a href="https://www.youtube.com/watch?v=vIRM1AC3kR4" target="_blank" rel="noopener">vídeo</a>). Por isso o app pede repetições perto do limite e só sobe carga com a execução perfeita.</li>'+
+ '<li><b>Fadiga:</b> se a força cai mais de 7%, o problema costuma ser recuperação (sono, comida, estresse), não o exercício. A sugestão é aliviar, não trocar.</li></ul></div>';
  return h}
 
 const PR=[['Perto da falha, não na falha','Terminar as séries com 1–3 repetições sobrando dá praticamente o mesmo resultado que ir à falha, com menos cansaço e risco. As evidências atuais não mostram vantagem clara em exaurir o músculo.','https://www.cnnbrasil.com.br/saude/fazer-exercicios-com-videos-da-internet-funciona-veja-riscos-e-beneficios/','CNN Brasil'],
@@ -346,7 +392,9 @@ M.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!
  if(a==='day'){S.sel=+v;S.swapOpen=null;render()}
  else if(a==='woff'){S.wOff+=+v;render()}
  else if(a==='swap'){S.swapOpen=S.swapOpen===+v?null:+v;render();document.getElementById('c-'+v)?.scrollIntoView({block:'nearest'})}
- else if(a==='swapto'){const{wid}=cur();S.plan.swaps=S.plan.swaps||{};const sw={...(S.plan.swaps[wid]||{})};if(v)sw[b.dataset.i]=v;else delete sw[b.dataset.i];S.plan.swaps={...S.plan.swaps,[wid]:sw};S.swapOpen=null;savePlan();render()}
+ else if(a==='addextra'){const w=b.dataset.w,ex={...(S.plan.extra||{})};ex[w]=[...(ex[w]||[]),v];S.plan.extra=ex;savePlan();render()}
+ else if(a==='rmextra'){const{wid}=cur(),ex={...(S.plan.extra||{})};ex[wid]=(ex[wid]||[]).filter(k=>k!==v);S.plan.extra=ex;savePlan();render()}
+ else if(a==='swapto'){const wid=b.dataset.w||cur().wid;S.plan.since={...(S.plan.since||{}),[wid+':'+b.dataset.i]:ymd(today())};S.plan.swaps=S.plan.swaps||{};const sw={...(S.plan.swaps[wid]||{})};if(v)sw[b.dataset.i]=v;else delete sw[b.dataset.i];S.plan.swaps={...S.plan.swaps,[wid]:sw};S.swapOpen=null;savePlan();render()}
  else if(a==='addset'){const[s,en]=entry(b.dataset.ex);en.sets.push({kg:'',reps:''});touch(s.id);rerenderCard(b.dataset.ex)}
  else if(a==='rmset'){const[s,en]=entry(b.dataset.ex);if(en.sets.length>1)en.sets.pop();touch(s.id);rerenderCard(b.dataset.ex)}
  else if(a==='adddrop'){const[s,en]=entry(b.dataset.ex);const st=en.sets[+b.dataset.s]||(en.sets[+b.dataset.s]={kg:'',reps:''});st.d=st.d||[];const k=num(st.kg);st.d.push({kg:k!=null?(EX[b.dataset.ex].eq==='halter'?Math.max(1,Math.round(k*.75)):Math.round(k*.75/2.5)*2.5):'',reps:''});touch(s.id);rerenderCard(b.dataset.ex)}
